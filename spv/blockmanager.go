@@ -372,6 +372,14 @@ func (b *blockManager) handleNewPeerMsg(peers *list.List, sp *ServerPeer) {
 		return
 	}
 
+	// A peer's done message is sent from its own goroutine, so it can
+	// be handled before its new peer message. Such a peer is already
+	// disconnected, and would otherwise become a sync peer that nothing
+	// resets.
+	if !sp.Connected() {
+		return
+	}
+
 	log.Infof("New valid peer %s (%s)", sp, sp.UserAgent())
 
 	// Ignore the peer if it's not a sync candidate.
